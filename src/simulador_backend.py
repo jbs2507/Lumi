@@ -17,7 +17,7 @@ import time
 import cv2
 import numpy as np
 
-PAUSA = 0.6   # segundos entre pasos, para alcanzar a ver la pantalla "Analizando"
+PAUSA = 0.1   # pausa corta dentro de cada paso (la ventana ya espera entre pasos)
 _ultima_ruta = ""
 
 
@@ -31,6 +31,14 @@ def validar_foto(ruta):
     imagen = cv2.imdecode(np.fromfile(ruta, dtype=np.uint8), cv2.IMREAD_COLOR)
     if imagen is None:
         raise ValueError("No pudimos abrir la foto. Prueba con otra.")
+    return imagen
+
+
+def validar_imagen(imagen):
+    """Igual que validar_foto, pero para la imagen que tomó la cámara (no hay archivo)."""
+    time.sleep(PAUSA)
+    if imagen is None or imagen.size == 0:
+        raise ValueError("No pudimos leer la imagen de la cámara. Prueba de nuevo.")
     return imagen
 
 
@@ -51,6 +59,11 @@ def recortar_zonas_piel(imagen, cara):
 def calcular_color_principal(pixeles):
     time.sleep(PAUSA)
     return (62.0, 14.0, 22.0)       # L, a, b de ejemplo (piel media cálida)
+
+
+def tonos_leidos(pixeles):
+    """Colores que se leyeron de la piel: lista de (nombre, "#color")."""
+    return [("Frente", "#E3BE9B"), ("Mejilla izq.", "#D8AE88"), ("Mejilla der.", "#DDB48F")]
 
 
 def clasificar_tono_subtono(L, a, b):
@@ -75,3 +88,10 @@ def recomendar_paleta_ropa(subtono):
                          ("Café", "#8C5A3C")],
         "evitar": [("Azul hielo", "#B9C4E8"), ("Lila", "#C9A6D9"), ("Gris azulado", "#8FA3A8")],
     }
+
+
+def recomendar_estilos_ropa(tono, subtono):
+    """Estilos de ropa de ejemplo: lista de (nombre del estilo, descripción corta)."""
+    return [("Casual relajado", "Camisetas y prendas suaves en tonos tierra, con jeans claros."),
+            ("Elegante sencillo", "Blusas y vestidos de líneas limpias, con accesorios dorados."),
+            ("Natural y fresco", "Telas ligeras y estampados pequeños en colores cálidos.")]
