@@ -1,0 +1,8 @@
+Capturas de la interfaz de Lumi (evidencia de la tarea T15).
+
+Se sacaron ejecutando src/interfaz.py en MODO DEMO (con simulador_backend.py),
+porque los módulos reales todavía no estaban integrados. Los valores que se ven
+(Medio / Cálido, Base 1, etc.) son de ejemplo, NO son resultados del modelo.
+
+La foto de la captura 02 es una imagen sintética dibujada con código (no es una persona).
+Cuando se integren los módulos reales (T16) hay que sacar capturas nuevas.

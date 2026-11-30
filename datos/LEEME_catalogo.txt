@@ -1,0 +1,27 @@
+CATÁLOGO DE BASES (T04)
+
+Fuente: página oficial de L'Oréal Paris USA, línea "True Match Super-Blendable Foundation"
+(lorealparisusa.com). La marca agrupa cada tono por SUBTONO y PROFUNDIDAD:
+  - C = frío (cool), N = neutro (neutral), W = cálido (warm).
+  - Grupos de profundidad: Light, Light Medium, Medium, Medium Deep, Deep.
+
+Cómo se pasó a los 3 tonos de Lumi (decisión del equipo, hay que confirmarla):
+  claro  = Light + Light Medium
+  medio  = Medium + Medium Deep
+  oscuro = Deep
+
+Conteo (27 bases, 3 por combinación):
+            frío  neutro  cálido
+  claro       3      3       3
+  medio       3      3       3
+  oscuro      3      3       3
+
+ADVERTENCIAS - revisar antes de entregar:
+  1. La columna color_muestra es APROXIMADA. La marca no publica un código de color
+     oficial por tono: son colores de referencia para dibujar el círculo en la interfaz.
+  2. Los nombres de tonos y la disponibilidad salen de la página de Estados Unidos.
+     En Colombia pueden cambiar o no venderse: confirmarlo en una tienda o en la página local.
+  3. Solo se pusieron nombres de tono que aparecen en las páginas de producto. Los que
+     no tienen nombre llevan solo el código (por ejemplo "True Match C1.5").
+  4. Todo el catálogo es de una sola marca. Si quieren más variedad, agreguen otra
+     marca con su subtono documentado y mantengan al menos 2 bases por combinación.

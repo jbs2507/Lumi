@@ -1,0 +1,7 @@
+opencv-python>=4.8
+numpy>=1.26
+pandas>=2.0
+scikit-learn>=1.3
+matplotlib>=3.8
+# Tkinter viene incluido con Python en Windows y Mac.
+# En Linux se instala aparte: sudo apt install python3-tk

@@ -1,0 +1,11 @@
+Salida de pruebas/probar_entorno.py ejecutado en el entorno de pruebas de Claude (Linux).
+NO es la evidencia final de T02: hay que correrlo en el computador de Juliana y en el de Daniela
+y guardar una captura de cada salida.
+
+Python 3.12.3
+OK     cv2 5.0.0
+OK     numpy 2.5.4
+OK     pandas 3.0.6
+OK     sklearn 1.9.1
+OK     matplotlib 3.11.2
+OK     tkinter 8.6

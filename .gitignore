@@ -1,0 +1,17 @@
+# Fotos de personas: NUNCA se suben al repositorio
+pruebas/fotos_prueba/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Notebooks y editores
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
+
+# Claves o configuraciones privadas
+.env
