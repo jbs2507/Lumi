@@ -1,10 +1,7 @@
 """detector_piel.py — Módulo 1 de Lumi.
 
-Responsabilidad: validar la foto, encontrar la cara y recortar las zonas de piel.
-Requisitos relacionados: RF-02, RF-03, RF-04 (y reglas RN-01 y RN-02).
-
-Todos los errores se avisan con ValueError y un mensaje en español, para que la
-interfaz lo muestre tal cual (ver sección 18 de PROJECT_SPEC.md).
+Responsabilidad: validar la foto, detectar la cara y recortar las zonas de piel
+(frente y mejillas) evitando ojos, boca y cabello.
 """
 
 from pathlib import Path
@@ -36,11 +33,21 @@ MENSAJE_SIN_CARA = "No encontramos una cara. Prueba con una foto de frente."
 MENSAJE_VARIAS_CARAS = "Hay varias personas. Sube una foto donde salgas sola."
 
 
+def _revisar_imagen(imagen):
+    """Comprueba que sea una imagen BGR de tres canales."""
+    if imagen is None or not isinstance(imagen, np.ndarray):
+        raise ValueError(MENSAJE_NO_ABRE)
+
+    if imagen.ndim != 3 or imagen.shape[2] != 3:
+        raise ValueError(MENSAJE_NO_ABRE)
+
+
 def validar_foto(ruta):
     """Revisa que la foto sirva y la devuelve como imagen.
 
     Recibe:
-        ruta: ruta del archivo elegido por el usuario.
+        ruta: ruta del archivo elegido por el usuario, o imagen BGR en memoria
+              capturada por la cámara (arreglo de NumPy).
 
     Devuelve:
         La imagen en formato BGR (arreglo de NumPy). Solo se lee: nunca se
@@ -49,22 +56,35 @@ def validar_foto(ruta):
     Lanza ValueError si el formato no es JPG/PNG, si el archivo no se puede
     abrir o si la luz es muy baja o muy alta (RN-02).
     """
-    ruta = Path(ruta)
-
-    # 1. Formato permitido.
-    if ruta.suffix.lower() not in EXTENSIONES_PERMITIDAS:
-        raise ValueError(MENSAJE_FORMATO)
-
-    # 2. Abrir la imagen. Se usa imdecode + fromfile para que funcionen las
-    #    rutas con tildes o eñes en Windows (cv2.imread falla con ellas).
-    try:
-        contenido = np.fromfile(str(ruta), dtype=np.uint8)
-        imagen = cv2.imdecode(contenido, cv2.IMREAD_COLOR)
-    except Exception:
-        imagen = None
-
-    if imagen is None or imagen.size == 0:
+    if ruta is None:
         raise ValueError(MENSAJE_NO_ABRE)
+
+    # Si viene directo de la cámara (ya es un arreglo de NumPy en memoria)
+    if isinstance(ruta, np.ndarray):
+        imagen = ruta
+    else:
+        ruta = Path(ruta)
+
+        # 1. Formato permitido.
+        if ruta.suffix.lower() not in EXTENSIONES_PERMITIDAS:
+            raise ValueError(MENSAJE_FORMATO)
+
+        # 2. Abrir la imagen. Se usa imdecode + fromfile para que funcionen las
+        #    rutas con tildes o eñes en Windows (cv2.imread falla con ellas).
+        try:
+            contenido = np.fromfile(str(ruta), dtype=np.uint8)
+            imagen = cv2.imdecode(contenido, cv2.IMREAD_COLOR)
+        except Exception:
+            imagen = None
+
+    if imagen is None or not isinstance(imagen, np.ndarray) or imagen.size == 0:
+        raise ValueError(MENSAJE_NO_ABRE)
+
+    # Si la cámara o un PNG trae 4 canales (BGRA), convertir a 3 canales (BGR)
+    if imagen.ndim == 3 and imagen.shape[2] == 4:
+        imagen = cv2.cvtColor(imagen, cv2.COLOR_BGRA2BGR)
+
+    _revisar_imagen(imagen)
 
     # 3. Luz: brillo promedio en escala de grises.
     brillo = float(np.mean(cv2.cvtColor(imagen, cv2.COLOR_BGR2GRAY)))
@@ -75,13 +95,9 @@ def validar_foto(ruta):
     return imagen
 
 
-def _revisar_imagen(imagen):
-    """Comprueba que sea una imagen BGR de tres canales."""
-    if imagen is None or not isinstance(imagen, np.ndarray):
-        raise ValueError(MENSAJE_NO_ABRE)
-
-    if imagen.ndim != 3 or imagen.shape[2] != 3:
-        raise ValueError(MENSAJE_NO_ABRE)
+def validar_imagen(imagen):
+    """Alias de validar_foto para imágenes capturadas en memoria por la cámara."""
+    return validar_foto(imagen)
 
 
 def detectar_cara(imagen):

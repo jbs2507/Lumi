@@ -20,15 +20,15 @@ FUNCIONES QUE USA DE LOS ARCHIVOS DE DANIELA (en este orden)
   detector_piel.detectar_cara(imagen)             -> (x, y, ancho, alto) de la cara
   detector_piel.recortar_zonas_piel(imagen, cara) -> los puntos de color de la piel
   extractor_color.calcular_color_principal(pixeles) -> (L, a, b), el color de la piel
-  extractor_color.tonos_leidos(pixeles)           -> lista de (nombre, "#color") de la frente y mejillas
+    extractor_color.tonos_leidos(pixeles)           -> lista de (nombre, "#color") de la frente y mejillas
   clasificador_tono.clasificar_tono_subtono(L, a, b) -> (tono, subtono)
   recomendador.recomendar_bases(tono, subtono)    -> (3 bases, aviso)
   recomendador.recomendar_paleta_ropa(subtono)    -> colores de ropa que favorecen y que evitar
-  recomendador.recomendar_estilos_ropa(tono, subtono) -> lista de (nombre del estilo, descripción)
+    recomendador.recomendar_estilos_ropa(tono, subtono) -> lista de (nombre del estilo, descripción)
 
 Si una función falla, debe avisar con:  raise ValueError("mensaje en español")
 y la ventana mostrará ese mensaje tal cual.
-(tonos_leidos y recomendar_estilos_ropa son opcionales: si no existen, esa parte queda vacía.)
+(tonos_leidos y recomendar_estilos_ropa están disponibles en el backend real y en el simulador.)
 
 Si los archivos de Daniela todavía no existen, se usa simulador_backend.py
 (datos de ejemplo) y la ventana dice "MODO DEMO".
@@ -637,8 +637,7 @@ class Lumi:
             self.avanzar_al_paso(3)
             pixeles = detector_piel.recortar_zonas_piel(imagen, cara)
             L, a, b = extractor_color.calcular_color_principal(pixeles)
-            leer_tonos = getattr(extractor_color, "tonos_leidos", None)   # función opcional
-            tonos_leidos = leer_tonos(pixeles) if leer_tonos else []
+            tonos_leidos = extractor_color.tonos_leidos(pixeles)
             self.mostrar_tonos_en_analisis(tonos_leidos)
 
             self.avanzar_al_paso(4)
@@ -647,8 +646,7 @@ class Lumi:
             self.avanzar_al_paso(5)
             bases, aviso = recomendador.recomendar_bases(tono, subtono)
             paleta = recomendador.recomendar_paleta_ropa(subtono)
-            sacar_estilos = getattr(recomendador, "recomendar_estilos_ropa", None)  # opcional
-            estilos = sacar_estilos(tono, subtono) if sacar_estilos else []
+            estilos = recomendador.recomendar_estilos_ropa(tono, subtono)
             self.avanzar_al_paso(6)             # todos los pasos terminados
 
         except ValueError as error:             # error esperado: mensaje claro para la persona

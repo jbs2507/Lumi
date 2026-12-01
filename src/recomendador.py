@@ -6,6 +6,7 @@ Todos los errores se avisan con ValueError y un mensaje en español.
 """
 
 from pathlib import Path
+import random
 import pandas as pd
 
 
@@ -113,6 +114,28 @@ def recomendar_bases(tono, subtono):
             "Completamos las recomendaciones con bases del mismo "
             "tono y otro subtono. Verifica el color antes de comprar."
         )
+
+    else:
+        # Cambiar la selección entre consultas y priorizar marcas distintas.
+        seleccionadas = []
+        marcas = coincidencias["marca"].dropna().unique().tolist()
+        random.shuffle(marcas)
+
+        for marca in marcas:
+            opciones_marca = coincidencias[coincidencias["marca"] == marca]
+            seleccionadas.append(opciones_marca.iloc[random.randrange(len(opciones_marca))])
+            if len(seleccionadas) == 3:
+                break
+
+        if len(seleccionadas) < 3:
+            nombres_seleccionados = [fila["nombre"] for fila in seleccionadas]
+            restantes = coincidencias[
+                ~coincidencias["nombre"].isin(nombres_seleccionados)
+            ]
+            indices = random.sample(list(restantes.index), min(3 - len(seleccionadas), len(restantes)))
+            seleccionadas.extend(restantes.loc[indice] for indice in indices)
+
+        coincidencias = pd.DataFrame(seleccionadas)
 
     # Convertir las filas en una lista de diccionarios
     bases = []
@@ -228,6 +251,49 @@ def recomendar_paleta_ropa(subtono):
         )
 
     return {
-        "recomendados": recomendados,
-        "evitar": evitar
+        "recomendados": random.sample(recomendados, min(5, len(recomendados))),
+        "evitar": random.sample(evitar, min(3, len(evitar)))
     }
+
+
+def recomendar_estilos_ropa(tono, subtono):
+    """Sugiere tres estilos según profundidad y subtono, en formato (título, descripción)."""
+    tonos_validos = ["claro", "medio", "oscuro"]
+    subtonos_validos = ["frío", "neutro", "cálido"]
+
+    tono = tono.strip().lower()
+    subtono = subtono.strip().lower()
+
+    if tono not in tonos_validos:
+        raise ValueError("El tono debe ser claro, medio u oscuro.")
+    if subtono not in subtonos_validos:
+        raise ValueError("El subtono debe ser frío, neutro o cálido.")
+
+    paleta_estilos = {
+        "frío": (
+            ("Casual urbano", "Combina denim índigo y prendas lisas en azul, ciruela o rosa frío."),
+            ("Elegante moderno", "Elige cortes limpios en azul marino o gris y suma un acento vino o plateado."),
+            ("Romántico contemporáneo", "Prueba capas suaves en lavanda, frambuesa o verde esmeralda."),
+        ),
+        "neutro": (
+            ("Casual equilibrado", "Mezcla básicos de tonos medios con verde jade, topo o azul suave."),
+            ("Minimalista versátil", "Usa líneas sencillas y combina neutros cálidos y fríos en distintas texturas."),
+            ("Creativo natural", "Añade un color apagado —ciruela, rosa empolvado o verde azulado— como acento."),
+        ),
+        "cálido": (
+            ("Casual natural", "Combina denim con prendas en terracota, oliva o crema y texturas mate."),
+            ("Elegante cálido", "Prueba siluetas limpias en camel o chocolate con detalles dorados discretos."),
+            ("Bohemio actual", "Integra capas ligeras, estampados orgánicos y acentos coral o mostaza."),
+        ),
+    }
+
+    ajustes_tono = {
+        "claro": " Prefiere contrastes suaves y colores de intensidad media.",
+        "medio": " Puedes equilibrar tonos suaves con acentos de mayor intensidad.",
+        "oscuro": " Los contrastes definidos y los colores saturados pueden dar presencia al conjunto.",
+    }
+
+    return [
+        (nombre, descripcion + ajustes_tono[tono])
+        for nombre, descripcion in paleta_estilos[subtono]
+    ]

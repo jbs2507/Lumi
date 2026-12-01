@@ -115,3 +115,40 @@ def calcular_color_principal(pixeles):
 
     L, a, b = centro
     return (round(float(L), 2), round(float(a), 2), round(float(b), 2))
+
+
+def tonos_leidos(pixeles):
+    """Devuelve colores de muestra aproximados para frente y mejillas.
+
+    ``recortar_zonas_piel`` concatena las zonas en este orden: frente,
+    mejilla izquierda y mejilla derecha. Sus áreas relativas son 0.075, 0.04
+    y 0.04 del rostro; se usan esas proporciones para separar la matriz sin
+    cambiar el contrato ni el formato de salida del recorte.
+
+    Devuelve una lista de (nombre, color HEX), como la que dibuja la interfaz.
+    """
+    pixeles = _revisar_pixeles(pixeles)
+    cantidad = len(pixeles)
+
+    if cantidad < 3:
+        raise ValueError("No hay suficientes píxeles para leer frente y mejillas.")
+
+    corte_frente = max(1, min(cantidad - 2, round(cantidad * 0.075 / 0.155)))
+    corte_mejilla = max(
+        corte_frente + 1,
+        min(cantidad - 1, round(cantidad * (0.075 + 0.04) / 0.155)),
+    )
+    zonas = (
+        ("Frente", pixeles[:corte_frente]),
+        ("Mejilla izq.", pixeles[corte_frente:corte_mejilla]),
+        ("Mejilla der.", pixeles[corte_mejilla:]),
+    )
+
+    muestras = []
+    for nombre, zona in zonas:
+        # La mediana reduce el efecto de brillos y pequeños píxeles atípicos.
+        bgr = np.rint(np.median(zona, axis=0)).astype(np.uint8)
+        rgb = cv2.cvtColor(bgr.reshape(1, 1, 3), cv2.COLOR_BGR2RGB)[0, 0]
+        muestras.append((nombre, "#%02X%02X%02X" % tuple(int(c) for c in rgb)))
+
+    return muestras

@@ -34,10 +34,10 @@ COLUMNAS = ["L", "a", "b", "tono", "subtono"]
 VECINOS = 5               # k del KNN
 SEMILLA = 42              # para que el entrenamiento se repita igual
 PROPORCION_PRUEBA = 0.20  # 80 % entrenar, 20 % probar
-MINIMO_POR_TONO = 20      # mínimo de ejemplos por tono (PLAN.md, sección 8)
+MINIMO_POR_TONO = 24      # mínimo de ejemplos por tono
 
 # Metas de la especificación (CA-04 y CA-05; propuestas y ajustables).
-META_PRECISION = 70.0
+META_PRECISION = 85.0
 META_DIFERENCIA = 15.0
 
 
@@ -230,7 +230,7 @@ def evaluar_modelo(modelo_tono, modelo_subtono, prueba):
             grupo (RNF-06 / CA-05).
         matriz_tono, matriz_subtono: matrices de confusión (listas) y
             etiquetas_tono, etiquetas_subtono con su orden.
-        cumple_ca04, cumple_ca05: si se llegó a las metas (70 % y 15 puntos).
+        cumple_ca04, cumple_ca05: si se llegó a las metas (85 % y 15 puntos).
     """
     X = prueba[["L", "a", "b"]].to_numpy()
 
