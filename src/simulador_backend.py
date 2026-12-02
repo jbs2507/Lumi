@@ -95,3 +95,70 @@ def recomendar_estilos_ropa(tono, subtono):
     return [("Casual relajado", "Camisetas y prendas suaves en tonos tierra, con jeans claros."),
             ("Elegante sencillo", "Blusas y vestidos de líneas limpias, con accesorios dorados."),
             ("Natural y fresco", "Telas ligeras y estampados pequeños en colores cálidos.")]
+
+
+def recomendar_rubor(subtono):
+    opciones = {
+        "cálido": [("Durazno", "#E99578"), ("Coral cálido", "#E87968"), ("Terracota suave", "#C97962")],
+        "frío": [("Rosa pétalo", "#D9829B"), ("Baya suave", "#B85F7D"), ("Malva", "#A97691")],
+        "neutro": [("Rosa empolvado", "#C98288"), ("Melocotón neutro", "#D9907E"), ("Palo de rosa", "#A96E73")],
+    }
+    try:
+        return [{"nombre": nombre, "color_muestra": color} for nombre, color in opciones[subtono.strip().lower()]]
+    except (AttributeError, KeyError):
+        raise ValueError("El subtono debe ser frío, neutro o cálido.")
+
+
+def recomendar_labiales(subtono):
+    tonos = {
+        "cálido": [("Nude durazno", "#C98268"), ("Coral cálido", "#D85F4D"), ("Rosa canela", "#B96D5B"),
+                   ("Ladrillo suave", "#A94F3E"), ("Rojo tomate", "#C44336")],
+        "frío": [("Rosa malva", "#B86F89"), ("Baya", "#963F62"), ("Rosa frío", "#CB718B"),
+                 ("Ciruela suave", "#854A68"), ("Rojo cereza", "#B3314B")],
+        "neutro": [("Rosa nude", "#B97878"), ("Palo de rosa", "#A85F68"), ("Malva neutro", "#9B687B"),
+                   ("Terracota rosada", "#B96D5E"), ("Rojo suave", "#B74648")],
+    }
+    try:
+        return [{"nombre": nombre, "color_muestra": color} for nombre, color in tonos[subtono.strip().lower()]]
+    except (AttributeError, KeyError):
+        raise ValueError("El subtono debe ser frío, neutro o cálido.")
+
+
+def aplicar_maquillaje_virtual(imagen, cara, color_base=None, color_rubor=None, color_labios=None):
+    """Previsualización sencilla con OpenCV para el modo demo (no analiza fotos)."""
+    if imagen is None or imagen.ndim != 3 or imagen.shape[2] != 3:
+        raise ValueError("No pudimos abrir la foto. Prueba con otra.")
+    if not isinstance(cara, (tuple, list, np.ndarray)) or len(cara) != 4:
+        raise ValueError("Las coordenadas de la cara no son válidas.")
+    x, y, ancho, alto = (int(valor) for valor in cara)
+    salida = imagen.copy()
+
+    def aplicar(color, mascara, opacidad):
+        nonlocal salida
+        if not color:
+            return
+        if len(color) != 7 or color[0] != "#":
+            raise ValueError("Los colores de maquillaje deben tener formato #RRGGBB.")
+        rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+        bgr = np.array(rgb[::-1], dtype=np.float32)
+        alpha = (mascara.astype(np.float32) * opacidad)[..., None]
+        salida = np.clip(salida.astype(np.float32) * (1 - alpha) + bgr * alpha, 0, 255).astype(np.uint8)
+
+    if color_base:
+        mascara = np.zeros(salida.shape[:2], np.float32)
+        cv2.ellipse(mascara, (x + ancho // 2, y + int(alto * .55)),
+                    (max(1, int(ancho * .3)), max(1, int(alto * .32))), 0, 0, 360, 1, -1)
+        aplicar(color_base, cv2.GaussianBlur(mascara, (0, 0), max(1, ancho * .025)), .12)
+    if color_rubor:
+        mascara = np.zeros(salida.shape[:2], np.float32)
+        cv2.ellipse(mascara, (x + int(ancho * .25), y + int(alto * .56)),
+                    (max(2, int(ancho * .14)), max(2, int(alto * .055))), -18, 0, 360, 1, -1)
+        cv2.ellipse(mascara, (x + int(ancho * .75), y + int(alto * .56)),
+                    (max(2, int(ancho * .14)), max(2, int(alto * .055))), 18, 0, 360, 1, -1)
+        aplicar(color_rubor, cv2.GaussianBlur(mascara, (0, 0), max(1, ancho * .045)), .40)
+    if color_labios:
+        mascara = np.zeros(salida.shape[:2], np.float32)
+        cv2.ellipse(mascara, (x + ancho // 2, y + int(alto * .81)),
+                    (max(2, int(ancho * .17)), max(2, int(alto * .045))), 0, 0, 360, 1, -1)
+        aplicar(color_labios, cv2.GaussianBlur(mascara, (0, 0), max(1, ancho * .018)), .33)
+    return salida

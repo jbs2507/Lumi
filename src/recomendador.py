@@ -297,3 +297,62 @@ def recomendar_estilos_ropa(tono, subtono):
         (nombre, descripcion + ajustes_tono[tono])
         for nombre, descripcion in paleta_estilos[subtono]
     ]
+
+
+def _validar_subtono_maquillaje(subtono):
+    subtono = subtono.strip().lower()
+    if subtono not in ("cálido", "frío", "neutro"):
+        raise ValueError("El subtono debe ser frío, neutro o cálido.")
+    return subtono
+
+
+def recomendar_rubor(subtono):
+    """Devuelve tres tonos de rubor como diccionarios nombre/color_muestra."""
+    subtono = _validar_subtono_maquillaje(subtono)
+    paletas = {
+        "cálido": [
+            {"nombre": "Durazno", "color_muestra": "#E99578"},
+            {"nombre": "Coral cálido", "color_muestra": "#E87968"},
+            {"nombre": "Terracota suave", "color_muestra": "#C97962"},
+        ],
+        "frío": [
+            {"nombre": "Rosa pétalo", "color_muestra": "#D9829B"},
+            {"nombre": "Baya suave", "color_muestra": "#B85F7D"},
+            {"nombre": "Malva", "color_muestra": "#A97691"},
+        ],
+        "neutro": [
+            {"nombre": "Rosa empolvado", "color_muestra": "#C98288"},
+            {"nombre": "Melocotón neutro", "color_muestra": "#D9907E"},
+            {"nombre": "Palo de rosa", "color_muestra": "#A96E73"},
+        ],
+    }
+    return [dict(color) for color in paletas[subtono]]
+
+
+def recomendar_labiales(subtono):
+    """Devuelve cinco labiales sugeridos en formato nombre/color_muestra."""
+    subtono = _validar_subtono_maquillaje(subtono)
+    paletas = {
+        "cálido": [
+            {"nombre": "Nude durazno", "color_muestra": "#C98268"},
+            {"nombre": "Coral cálido", "color_muestra": "#D85F4D"},
+            {"nombre": "Rosa canela", "color_muestra": "#B96D5B"},
+            {"nombre": "Ladrillo suave", "color_muestra": "#A94F3E"},
+            {"nombre": "Rojo tomate", "color_muestra": "#C44336"},
+        ],
+        "frío": [
+            {"nombre": "Rosa malva", "color_muestra": "#B86F89"},
+            {"nombre": "Baya", "color_muestra": "#963F62"},
+            {"nombre": "Rosa frío", "color_muestra": "#CB718B"},
+            {"nombre": "Ciruela suave", "color_muestra": "#854A68"},
+            {"nombre": "Rojo cereza", "color_muestra": "#B3314B"},
+        ],
+        "neutro": [
+            {"nombre": "Rosa nude", "color_muestra": "#B97878"},
+            {"nombre": "Palo de rosa", "color_muestra": "#A85F68"},
+            {"nombre": "Malva neutro", "color_muestra": "#9B687B"},
+            {"nombre": "Terracota rosada", "color_muestra": "#B96D5E"},
+            {"nombre": "Rojo suave", "color_muestra": "#B74648"},
+        ],
+    }
+    return [dict(color) for color in paletas[subtono]]

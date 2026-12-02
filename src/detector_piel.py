@@ -185,3 +185,78 @@ def recortar_zonas_piel(imagen, cara):
         raise ValueError("No pudimos leer la piel de la cara. Prueba con otra foto.")
 
     return np.vstack(zonas)
+
+
+def aplicar_maquillaje_virtual(imagen, cara, color_base=None, color_rubor=None, color_labios=None):
+    """Previsualiza tonos translúcidos sobre la cara sin modificar la foto original.
+
+    Los colores opcionales deben usar ``#RRGGBB``. El rubor se centra en los
+    pómulos dentro del rectángulo facial; el labial usa una elipse suave en la
+    zona de la boca. La salida es una imagen BGR uint8 del mismo tamaño.
+    """
+    _revisar_imagen(imagen)
+    if not isinstance(cara, (tuple, list, np.ndarray)) or len(cara) != 4:
+        raise ValueError("Las coordenadas de la cara no son válidas.")
+    if not all(isinstance(valor, (int, np.integer)) for valor in cara):
+        raise ValueError("Las coordenadas de la cara deben ser números enteros.")
+
+    x, y, ancho, alto = (int(valor) for valor in cara)
+    alto_imagen, ancho_imagen = imagen.shape[:2]
+    if (ancho <= 0 or alto <= 0 or x < 0 or y < 0
+            or x + ancho > ancho_imagen or y + alto > alto_imagen):
+        raise ValueError("La cara está fuera de los límites de la foto.")
+
+    resultado = np.clip(imagen, 0, 255).astype(np.uint8, copy=True)
+
+    def color_bgr(color):
+        if (not isinstance(color, str) or len(color) != 7 or color[0] != "#"
+                or any(c not in "0123456789abcdefABCDEF" for c in color[1:])):
+            raise ValueError("Los colores de maquillaje deben tener formato #RRGGBB.")
+        rojo, verde, azul = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+        return np.array([azul, verde, rojo], dtype=np.float32)
+
+    def mezclar_color(color, mascara, opacidad):
+        destino = color_bgr(color)
+        peso = np.clip(mascara.astype(np.float32) * opacidad, 0.0, 1.0)[..., None]
+        return np.clip(resultado.astype(np.float32) * (1.0 - peso) + destino * peso,
+                       0, 255).astype(np.uint8)
+
+    if color_base:
+        # Tinte muy sutil limitado a la piel: identifica el color medio facial
+        # y reduce la máscara en zonas con cromaticidad o luminosidad distante.
+        lab = cv2.cvtColor(resultado, cv2.COLOR_BGR2LAB).astype(np.float32)
+        elipse = np.zeros(resultado.shape[:2], dtype=np.uint8)
+        centro = (x + ancho // 2, y + int(alto * 0.57))
+        ejes = (max(1, int(ancho * 0.29)), max(1, int(alto * 0.31)))
+        cv2.ellipse(elipse, centro, ejes, 0, 0, 360, 255, -1)
+        pixeles_centrales = lab[elipse > 0]
+        if len(pixeles_centrales):
+            referencia = np.median(pixeles_centrales, axis=0)
+            diferencia = np.sqrt(np.sum((lab[..., 1:] - referencia[1:]) ** 2, axis=2))
+            diferencia_luz = np.abs(lab[..., 0] - referencia[0])
+            piel = np.clip(1.0 - np.maximum(diferencia / 32.0, diferencia_luz / 48.0), 0, 1)
+            mascara_base = cv2.GaussianBlur(piel * (elipse.astype(np.float32) / 255),
+                                           (0, 0), max(1.0, ancho * 0.025))
+            resultado = mezclar_color(color_base, mascara_base, 0.16)
+
+    if color_rubor:
+        mascara_rubor = np.zeros(resultado.shape[:2], dtype=np.float32)
+        eje_x = max(2, int(ancho * 0.14))
+        eje_y = max(2, int(alto * 0.055))
+        # Los ejes inclinados acompañan la línea ascendente de cada pómulo.
+        cv2.ellipse(mascara_rubor, (x + int(ancho * 0.25), y + int(alto * 0.56)),
+                    (eje_x, eje_y), -18, 0, 360, 1.0, -1, cv2.LINE_AA)
+        cv2.ellipse(mascara_rubor, (x + int(ancho * 0.75), y + int(alto * 0.56)),
+                    (eje_x, eje_y), 18, 0, 360, 1.0, -1, cv2.LINE_AA)
+        mascara_rubor = cv2.GaussianBlur(mascara_rubor, (0, 0), max(1.0, ancho * 0.045))
+        resultado = mezclar_color(color_rubor, mascara_rubor, 0.40)
+
+    if color_labios:
+        mascara_labios = np.zeros(resultado.shape[:2], dtype=np.float32)
+        centro_boca = (x + ancho // 2, y + int(alto * 0.81))
+        ejes_boca = (max(2, int(ancho * 0.17)), max(2, int(alto * 0.045)))
+        cv2.ellipse(mascara_labios, centro_boca, ejes_boca, 0, 0, 360, 1.0, -1, cv2.LINE_AA)
+        mascara_labios = cv2.GaussianBlur(mascara_labios, (0, 0), max(1.0, ancho * 0.018))
+        resultado = mezclar_color(color_labios, mascara_labios, 0.33)
+
+    return resultado

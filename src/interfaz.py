@@ -24,7 +24,10 @@ FUNCIONES QUE USA DE LOS ARCHIVOS DE DANIELA (en este orden)
   clasificador_tono.clasificar_tono_subtono(L, a, b) -> (tono, subtono)
   recomendador.recomendar_bases(tono, subtono)    -> (3 bases, aviso)
   recomendador.recomendar_paleta_ropa(subtono)    -> colores de ropa que favorecen y que evitar
+    recomendador.recomendar_rubor(subtono)          -> 3 diccionarios nombre/color_muestra
+    recomendador.recomendar_labiales(subtono)       -> 4-5 diccionarios nombre/color_muestra
     recomendador.recomendar_estilos_ropa(tono, subtono) -> lista de (nombre del estilo, descripción)
+    detector_piel.aplicar_maquillaje_virtual(imagen, cara, ...) -> imagen BGR maquillada
 
 Si una función falla, debe avisar con:  raise ValueError("mensaje en español")
 y la ventana mostrará ese mensaje tal cual.
@@ -316,6 +319,8 @@ class Lumi:
         self.cara_en_recorte = None     # dónde está la cara dentro de ese cuadrado
         self.fotos_probadas = {}        # foto con cada base puesta (se hace una vez por base)
         self.base_elegida = 0           # cuál de las 3 bases se está probando
+        self.rubor_elegido = None       # None = desactivado; de lo contrario, índice de la muestra
+        self.labial_elegido = None      # None = desactivado; de lo contrario, índice de la muestra
         self.datos = None               # los resultados del análisis
         self.paso = 1                   # paso del análisis en que vamos
         self.camara = None              # la cámara, cuando está abierta
@@ -646,6 +651,8 @@ class Lumi:
             self.avanzar_al_paso(5)
             bases, aviso = recomendador.recomendar_bases(tono, subtono)
             paleta = recomendador.recomendar_paleta_ropa(subtono)
+            rubores = recomendador.recomendar_rubor(subtono)
+            labiales = recomendador.recomendar_labiales(subtono)
             estilos = recomendador.recomendar_estilos_ropa(tono, subtono)
             self.avanzar_al_paso(6)             # todos los pasos terminados
 
@@ -660,7 +667,8 @@ class Lumi:
             return
 
         self.datos = {"tono": tono, "subtono": subtono, "bases": bases, "aviso": aviso,
-                      "paleta": paleta, "estilos": estilos, "tonos_leidos": tonos_leidos,
+                  "paleta": paleta, "estilos": estilos, "tonos_leidos": tonos_leidos,
+                  "rubores": rubores, "labiales": labiales,
                       "color_de_piel": color_de_piel_a_hex(L, a, b)}
         self.guardar_recorte()
         self.mostrar_resultados()
@@ -673,7 +681,7 @@ class Lumi:
         self.base_elegida = 0
         if self.foto_y_cara and self.foto_y_cara[1]:
             imagen, cara = self.foto_y_cara
-            self.recorte_foto, self.cara_en_recorte = recortar_cuadrado(imagen, cara, self.medida(300))
+            self.recorte_foto, self.cara_en_recorte = recortar_cuadrado(imagen, cara, self.medida(260))
         self.foto_y_cara = None             # la foto original se olvida aquí
 
     def esperar(self, segundos):
@@ -809,19 +817,37 @@ class Lumi:
 
     def foto_con_base_puesta(self, numero):
         """La foto de la persona: mitad sin maquillaje (izquierda) y mitad con la base elegida (derecha)."""
-        if numero not in self.fotos_probadas:
+        clave = (numero, self.rubor_elegido, self.labial_elegido)
+        if clave not in self.fotos_probadas:
             color_base = self.datos["bases"][numero]["color_muestra"]
             colores_bases = [b["color_muestra"] for b in list(self.datos["bases"])[:3]]
             con_base = probar_base(self.recorte_foto, self.cara_en_recorte, color_base, colores_bases)
+            color_rubor = (self.datos["rubores"][self.rubor_elegido]["color_muestra"]
+                           if self.rubor_elegido is not None else None)
+            color_labios = (self.datos["labiales"][self.labial_elegido]["color_muestra"]
+                            if self.labial_elegido is not None else None)
+            if color_rubor or color_labios:
+                con_base = detector_piel.aplicar_maquillaje_virtual(
+                    con_base, self.cara_en_recorte,
+                    color_rubor=color_rubor, color_labios=color_labios,
+                )
             mezcla = self.recorte_foto.copy()
             mitad = mezcla.shape[1] // 2
             mezcla[:, mitad:] = con_base[:, mitad:]
-            self.fotos_probadas[numero] = imagen_para_tkinter(en_circulo(mezcla))
-        return self.fotos_probadas[numero]
+            self.fotos_probadas[clave] = imagen_para_tkinter(en_circulo(mezcla))
+        return self.fotos_probadas[clave]
 
     def elegir_base(self, numero):
         """Al tocar una base, se vuelve a dibujar la pantalla con esa base puesta."""
         self.base_elegida = numero
+        self.mostrar_resultados()
+
+    def elegir_maquillaje(self, tipo, numero):
+        """Activa un tono de rubor/labial; volver a tocarlo lo desactiva."""
+        atributo = "rubor_elegido" if tipo == "rubor" else "labial_elegido"
+        actual = getattr(self, atributo)
+        setattr(self, atributo, None if actual == numero else numero)
+        self.fotos_probadas = {}
         self.mostrar_resultados()
 
     def mostrar_resultados(self):
@@ -839,11 +865,11 @@ class Lumi:
         """Columna 1: la foto con la base puesta, las 3 bases y los tonos leídos."""
         bases = list(self.datos["bases"])[:3]
         tonos_leidos = list(self.datos.get("tonos_leidos") or [])[:4]
-        centro_x, centro_y = 220, 275
+        centro_x, centro_y = 220, 240
 
         self.texto(centro_x, 92, separar_letras("TU FOTO CON TU BASE"), 11, ROSA, "bold", ancla="center")
-        self.resplandor(centro_x, centro_y, 230, 0.22)
-        self.anillos(centro_x, centro_y, 200, 168)
+        self.resplandor(centro_x, centro_y, 195, 0.22)
+        self.anillos(centro_x, centro_y, 175, 145)
         if self.recorte_foto is not None and bases:
             self.base_elegida = min(self.base_elegida, len(bases) - 1)
             foto = self.foto_con_base_puesta(self.base_elegida)
@@ -851,14 +877,17 @@ class Lumi:
             self.lienzo.create_image(self.medida(centro_x), self.medida(centro_y), image=foto)
         else:
             self.circulo(centro_x, centro_y, 150, fill=OSCURO, outline="")
-        self.esquinas_de_escaner(centro_x, centro_y)
+        self.esquinas_de_escaner(centro_x, centro_y, mitad=135)
 
         # Línea del medio: a la izquierda la foto normal, a la derecha con la base puesta
-        self.linea(centro_x, centro_y - 150, centro_x, centro_y + 150, fill=ROSA, width=2)
+        self.linea(centro_x, centro_y - 130, centro_x, centro_y + 130, fill=ROSA, width=2)
         self.circulo(centro_x, centro_y, 13, fill=FONDO, outline=ROSA, width=2)
         self.texto(centro_x, centro_y, "↔", 13, ROSA, "bold", ancla="center")
-        self.texto(centro_x - 75, 455, "Antes", 12, SUAVE, ancla="center")
-        self.texto(centro_x + 75, 455, "Con tu base", 12, ROSA, "bold", ancla="center")
+        self.texto(centro_x - 75, 382, "Antes", 12, SUAVE, ancla="center")
+        self.texto(centro_x + 75, 382, "Con tu base", 12, ROSA, "bold", ancla="center")
+
+        self.selector_maquillaje("rubor", self.datos.get("rubores", []), 398)
+        self.selector_maquillaje("labial", self.datos.get("labiales", []), 440)
 
         # Las bases: se toca una para probarla
         self.texto(40, 488, "Toca una base para probarla", 13, BLANCO, "bold")
@@ -884,6 +913,34 @@ class Lumi:
                 x = 62 + numero * 90
                 self.circulo(x, 662, 14, fill=color, outline=mezclar(FONDO, BLANCO, 0.3), width=1)
                 self.texto(x, 688, acortar(nombre, 12), 11, SUAVE, ancla="center")
+
+    def selector_maquillaje(self, tipo, opciones, y):
+        """Dibuja muestras circulares clicables para activar o quitar el tono."""
+        titulo = "Rubor" if tipo == "rubor" else "Labial"
+        atributo = "rubor_elegido" if tipo == "rubor" else "labial_elegido"
+        elegido = getattr(self, atributo)
+        self.texto(40, y + 9, titulo, 11, BLANCO, "bold", ancla="w")
+
+        muestras = [None] + list(opciones)
+        inicio_x = 122
+        espacio = min(54, 264 / max(1, len(muestras) - 1))
+        for numero, muestra in enumerate(muestras):
+            x = inicio_x + numero * espacio
+            activo = (numero - 1 == elegido) if numero > 0 else elegido is None
+            etiqueta = "%s_%d" % (tipo, numero - 1)
+            if muestra is None:
+                self.circulo(x, y + 9, 11, fill=TARJETA_2,
+                             outline=ROSA if activo else BORDE, width=2, tags=(etiqueta,))
+                self.texto(x, y + 9, "×", 13, SUAVE, "bold", ancla="center", etiquetas=(etiqueta,))
+                nombre = "Sin"
+                indice = None
+            else:
+                self.circulo(x, y + 9, 12, fill=muestra["color_muestra"],
+                             outline=ROSA if activo else BORDE, width=2, tags=(etiqueta,))
+                nombre = acortar(muestra["nombre"], 8)
+                indice = numero - 1
+            self.texto(x, y + 25, nombre, 8, SUAVE, ancla="center", etiquetas=(etiqueta,))
+            self.hacer_clic(etiqueta, lambda indice=indice: self.elegir_maquillaje(tipo, indice))
 
     def dibujar_columna_color(self):
         """Columna 2: tono y subtono (barras) y la paleta de ropa."""

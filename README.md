@@ -1,6 +1,6 @@
 # Lumi
 
-Aplicación de escritorio (Python) que recibe una foto de una cara, detecta el **tono** y el **subtono** de la piel y recomienda **bases de maquillaje** y **colores de ropa**.
+Aplicación de escritorio (Python) que recibe una foto de una cara, detecta el **tono** y el **subtono** de la piel y recomienda **bases de maquillaje, rubores, labiales y colores de ropa**. En resultados permite previsualizar rubor en los pómulos y color en los labios.
 
 > Proyecto final de Machine Learning · Daniela Bonilla Urrego y Juliana Betancur Salcedo
 > Documentos del proyecto: `CONSTITUTION.md`, `PROJECT_SPEC.md`, `PLAN.md`, `TASKS.md`.
@@ -33,11 +33,16 @@ La interfaz (`src/interfaz.py`) solo dibuja y llama a estas funciones **en este 
 | `clasificador_tono` | `clasificar_tono_subtono(L, a, b)` | tres números | `(tono, subtono)`, por ejemplo `("medio", "cálido")` |
 | `recomendador` | `recomendar_bases(tono, subtono)` | dos textos | `(lista_de_3_bases, aviso)` |
 | `recomendador` | `recomendar_paleta_ropa(subtono)` | un texto | diccionario con `recomendados` y `evitar` |
+| `recomendador` | `recomendar_rubor(subtono)` | un texto | 3 diccionarios con `nombre` y `color_muestra` |
+| `recomendador` | `recomendar_labiales(subtono)` | un texto | 4-5 diccionarios con `nombre` y `color_muestra` |
+| `detector_piel` | `aplicar_maquillaje_virtual(imagen, cara, color_base=None, color_rubor=None, color_labios=None)` | imagen BGR, rectángulo facial y colores opcionales | imagen BGR con maquillaje simulado |
 
 Formatos:
 
 - **tono:** `"claro"`, `"medio"` u `"oscuro"`. **subtono:** `"frío"`, `"neutro"` o `"cálido"`.
 - **base:** diccionario `{"nombre": ..., "marca": ..., "color_muestra": "#RRGGBB"}`.
+- **rubor y labial:** listas de diccionarios `{"nombre": ..., "color_muestra": "#RRGGBB"}`, filtradas por subtono.
+- Los selectores de resultados activan/desactivan cada tono y actualizan la vista comparativa. Rubor y labial son una **previsualización visual aproximada**, no una aplicación cosmética real ni una evaluación clínica.
 - **aviso:** texto (por ejemplo, cuando se completa con bases de otro subtono, regla RN-05) o `None`.
 - **paleta:** `{"recomendados": [("Mostaza", "#D98E3F"), ...], "evitar": [("Azul hielo", "#B9C4E8"), ...]}`. La interfaz usa hasta 5 recomendados y hasta 3 a evitar.
 - Para abrir fotos con tildes o eñes en la ruta (Windows), `validar_foto` debe leer con `cv2.imdecode(np.fromfile(ruta, dtype=np.uint8), cv2.IMREAD_COLOR)` en lugar de `cv2.imread`.
