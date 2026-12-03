@@ -299,6 +299,7 @@ def recomendar_estilos_ropa(tono, subtono):
     ]
 
 
+<<<<<<< HEAD
 def _validar_subtono_maquillaje(subtono):
     subtono = subtono.strip().lower()
     if subtono not in ("cálido", "frío", "neutro"):
@@ -356,3 +357,92 @@ def recomendar_labiales(subtono):
         ],
     }
     return [dict(color) for color in paletas[subtono]]
+=======
+def recomendar_rubores(tono, subtono):
+    """Recomienda tres tonos de rubor según el tono y subtono."""
+    tonos_validos = ["claro", "medio", "oscuro"]
+    subtonos_validos = ["frío", "neutro", "cálido"]
+
+    tono = tono.strip().lower()
+    subtono = subtono.strip().lower()
+
+    if tono not in tonos_validos:
+        raise ValueError("El tono debe ser claro, medio u oscuro.")
+    if subtono not in subtonos_validos:
+        raise ValueError("El subtono debe ser frío, neutro o cálido.")
+
+    paletas = {
+        "claro": {
+            "frío": [("Rosa helado", "#D99AAA"), ("Frambuesa suave", "#B96F82"), ("Malva rosado", "#A87991")],
+            "neutro": [("Rosa empolvado", "#C58C98"), ("Durazno claro", "#D7A58F"), ("Cereza suave", "#B66F72")],
+            "cálido": [("Melocotón", "#DFA18A"), ("Coral suave", "#D98173"), ("Terracota claro", "#C68A70")],
+        },
+        "medio": {
+            "frío": [("Rosa baya", "#B86F82"), ("Frambuesa", "#9E5368"), ("Ciruela suave", "#8F6278")],
+            "neutro": [("Rosa tierra", "#B9787E"), ("Durazno medio", "#C98D70"), ("Café rosado", "#A56D68")],
+            "cálido": [("Coral cálido", "#C96F5D"), ("Terracota", "#A85F48"), ("Bronce rosado", "#B56F59")],
+        },
+        "oscuro": {
+            "frío": [("Baya intensa", "#8E405E"), ("Ciruela", "#70455D"), ("Frambuesa profunda", "#8A3F52")],
+            "neutro": [("Cereza", "#963F4E"), ("Cacao rosado", "#854A4D"), ("Granate suave", "#75464E")],
+            "cálido": [("Terracota intenso", "#964936"), ("Rojo ladrillo", "#873D36"), ("Bronce cálido", "#92513C")],
+        },
+    }
+
+    return [
+        {"nombre": nombre, "marca": "Tono recomendado", "color_muestra": color}
+        for nombre, color in paletas[tono][subtono]
+    ], None
+
+
+def recomendar_labiales(tono, subtono):
+    """Recomienda tres tonos de labial según el tono y subtono."""
+    tonos_validos = ["claro", "medio", "oscuro"]
+    subtonos_validos = ["frío", "neutro", "cálido"]
+
+    tono = tono.strip().lower()
+    subtono = subtono.strip().lower()
+
+    if tono not in tonos_validos:
+        raise ValueError("El tono debe ser claro, medio u oscuro.")
+    if subtono not in subtonos_validos:
+        raise ValueError("El subtono debe ser frío, neutro o cálido.")
+
+    paletas = {
+        "frío": [
+            ("Rosa frío", "#C56F86"),
+            ("Frambuesa", "#9E405C"),
+            ("Ciruela", "#743B66"),
+        ],
+        "neutro": [
+            ("Rosa nude", "#B8797C"),
+            ("Mauve", "#956C78"),
+            ("Rojo rosado", "#A84E5C"),
+        ],
+        "cálido": [
+            ("Coral", "#C96C5A"),
+            ("Terracota", "#A85A43"),
+            ("Rojo cálido", "#98433A"),
+        ],
+    }
+
+    ajustes_tono = {
+        "claro": {
+            "Rosa frío": "#D58BA0", "Frambuesa": "#B45A73", "Ciruela": "#86536F",
+            "Rosa nude": "#C99091", "Mauve": "#A47A84", "Rojo rosado": "#B75D68",
+            "Coral": "#D68070", "Terracota": "#BC7057", "Rojo cálido": "#AD5749",
+        },
+        "medio": {},
+        "oscuro": {
+            "Rosa frío": "#A44F66", "Frambuesa": "#803548", "Ciruela": "#5C304F",
+            "Rosa nude": "#96575E", "Mauve": "#7A5560", "Rojo rosado": "#843D49",
+            "Coral": "#A84F40", "Terracota": "#86412F", "Rojo cálido": "#7D302D",
+        },
+    }
+
+    resultado = []
+    for nombre, color in paletas[subtono]:
+        color = ajustes_tono[tono].get(nombre, color)
+        resultado.append({"nombre": nombre, "marca": "Tono recomendado", "color_muestra": color})
+    return resultado, None
+>>>>>>> ca52f5f (Despliegue)

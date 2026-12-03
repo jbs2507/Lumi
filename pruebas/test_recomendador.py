@@ -5,7 +5,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.recomendador import (
     recomendar_bases,
-    recomendar_paleta_ropa
+    recomendar_paleta_ropa,
+    recomendar_rubores,
+    recomendar_labiales
 )
 
 tonos = ["claro", "medio", "oscuro"]
@@ -42,6 +44,19 @@ for subtono in subtonos:
     print(f"\nPaleta: {subtono}")
     print("Recomendados:", paleta["recomendados"])
     print("A evitar:", paleta["evitar"])
+
+# Probar las 3 recomendaciones de rubor y labial para las 9 combinaciones.
+for tono in tonos:
+    for subtono in subtonos:
+        rubores, aviso_rubor = recomendar_rubores(tono, subtono)
+        labiales, aviso_labial = recomendar_labiales(tono, subtono)
+        assert len(rubores) == 3
+        assert len(labiales) == 3
+        assert aviso_rubor is None
+        assert aviso_labial is None
+        print(f"\nMaquillaje: {tono} - {subtono}")
+        print("Rubores:", [rubor["nombre"] for rubor in rubores])
+        print("Labiales:", [labial["nombre"] for labial in labiales])
 
 
 # RN-05: si no hay 3 bases exactas, se completa con el mismo tono y se avisa.

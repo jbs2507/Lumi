@@ -97,6 +97,7 @@ def recomendar_estilos_ropa(tono, subtono):
             ("Natural y fresco", "Telas ligeras y estampados pequeños en colores cálidos.")]
 
 
+<<<<<<< HEAD
 def recomendar_rubor(subtono):
     opciones = {
         "cálido": [("Durazno", "#E99578"), ("Coral cálido", "#E87968"), ("Terracota suave", "#C97962")],
@@ -162,3 +163,23 @@ def aplicar_maquillaje_virtual(imagen, cara, color_base=None, color_rubor=None, 
                     (max(2, int(ancho * .17)), max(2, int(alto * .045))), 0, 0, 360, 1, -1)
         aplicar(color_labios, cv2.GaussianBlur(mascara, (0, 0), max(1, ancho * .018)), .33)
     return salida
+=======
+def recomendar_rubores(tono, subtono):
+    paletas = {
+        "frío": [("Rosa helado", "#D99AAA"), ("Frambuesa suave", "#B96F82"), ("Malva rosado", "#A87991")],
+        "neutro": [("Rosa empolvado", "#C58C98"), ("Durazno claro", "#D7A58F"), ("Cereza suave", "#B66F72")],
+        "cálido": [("Melocotón", "#DFA18A"), ("Coral suave", "#D98173"), ("Terracota claro", "#C68A70")],
+    }
+    return [{"nombre": nombre, "marca": "Tono recomendado", "color_muestra": color}
+            for nombre, color in paletas[subtono]], None
+
+
+def recomendar_labiales(tono, subtono):
+    paletas = {
+        "frío": [("Rosa frío", "#C56F86"), ("Frambuesa", "#9E405C"), ("Ciruela", "#743B66")],
+        "neutro": [("Rosa nude", "#B8797C"), ("Mauve", "#956C78"), ("Rojo rosado", "#A84E5C")],
+        "cálido": [("Coral", "#C96C5A"), ("Terracota", "#A85A43"), ("Rojo cálido", "#98433A")],
+    }
+    return [{"nombre": nombre, "marca": "Tono recomendado", "color_muestra": color}
+            for nombre, color in paletas[subtono]], None
+>>>>>>> ca52f5f (Despliegue)

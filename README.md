@@ -1,16 +1,27 @@
 # Lumi
 
+<<<<<<< HEAD
 Aplicación de escritorio (Python) que recibe una foto de una cara, detecta el **tono** y el **subtono** de la piel y recomienda **bases de maquillaje, rubores, labiales y colores de ropa**. En resultados permite previsualizar rubor en los pómulos y color en los labios.
+=======
+Aplicación de escritorio (Python) que recibe una foto de una cara, detecta el **tono** y el **subtono** de la piel y recomienda **bases, rubores, labiales** y **colores de ropa**.
+>>>>>>> ca52f5f (Despliegue)
 
 > Proyecto final de Machine Learning · Daniela Bonilla Urrego y Juliana Betancur Salcedo
 > Documentos del proyecto: `CONSTITUTION.md`, `PROJECT_SPEC.md`, `PLAN.md`, `TASKS.md`.
 
 ## Cómo ejecutar la interfaz
 
-1. Instalar las librerías: `pip install -r requirements.txt`
-   (En Linux, Tkinter se instala aparte: `sudo apt install python3-tk`).
-2. Comprobar el entorno: `python pruebas/probar_entorno.py`
-3. Abrir la aplicación: `python src/interfaz.py`
+En Windows, abre PowerShell en la carpeta del proyecto y usa el mismo Python del entorno virtual para instalar y ejecutar. Si `.venv` todavía no existe, créalo primero:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "import cv2; print(cv2.__version__)"
+.\.venv\Scripts\python.exe pruebas\probar_entorno.py
+.\.venv\Scripts\python.exe src\interfaz.py
+```
+
+No mezcles `pip`/`python` del sistema con los del entorno virtual: OpenCV (`cv2`) debe instalarse en el mismo intérprete que ejecuta la interfaz. En Linux, Tkinter se instala aparte: `sudo apt install python3-tk`.
 
 ### Modo demo
 
@@ -32,6 +43,8 @@ La interfaz (`src/interfaz.py`) solo dibuja y llama a estas funciones **en este 
 | `extractor_color` | `calcular_color_principal(pixeles)` | píxeles de piel | `(L, a, b)` en la escala real de LAB |
 | `clasificador_tono` | `clasificar_tono_subtono(L, a, b)` | tres números | `(tono, subtono)`, por ejemplo `("medio", "cálido")` |
 | `recomendador` | `recomendar_bases(tono, subtono)` | dos textos | `(lista_de_3_bases, aviso)` |
+| `recomendador` | `recomendar_rubores(tono, subtono)` | tono y subtono | `(lista_de_3_rubores, aviso)` |
+| `recomendador` | `recomendar_labiales(tono, subtono)` | tono y subtono | `(lista_de_3_labiales, aviso)` |
 | `recomendador` | `recomendar_paleta_ropa(subtono)` | un texto | diccionario con `recomendados` y `evitar` |
 | `recomendador` | `recomendar_rubor(subtono)` | un texto | 3 diccionarios con `nombre` y `color_muestra` |
 | `recomendador` | `recomendar_labiales(subtono)` | un texto | 4-5 diccionarios con `nombre` y `color_muestra` |

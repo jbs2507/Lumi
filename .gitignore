@@ -15,3 +15,10 @@ venv/
 
 # Claves o configuraciones privadas
 .env
+
+build/
+dist/
+.venv/
+.venv_anterior/
+__pycache__/
+dist.zip
